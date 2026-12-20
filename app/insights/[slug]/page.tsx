@@ -23,7 +23,7 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const post = getInsight(slug);
   if (!post) notFound();
-  const others = insights.filter((i) => i.slug !== post.slug);
+  const others = insights.filter((i) => i.slug !== post.slug).slice(0, 4);
 
   return (
     <div className="fbp">
@@ -37,7 +37,7 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
             <Link href="/#services">Services</Link>
             <Link href="/#sectors">Sectors</Link>
             <Link href="/#about">About</Link>
-            <Link href="/#insights">Insights</Link>
+            <Link href="/insights">Insights</Link>
             <Link href="/#contact">Contact</Link>
           </nav>
           <a href="https://calendly.com/yourfbp-info/30min" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a Free Consultation</a>
@@ -46,7 +46,7 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
 
       <section className="art-hero">
         <div className="wrap">
-          <Link href="/#insights" className="back">← All insights</Link>
+          <Link href="/insights" className="back">← All insights</Link>
           <div className="meta"><span className="tag2">{post.tag}</span><time>{post.date}</time></div>
           <h1>{post.title}</h1>
           <p className="lead">{post.summary}</p>
