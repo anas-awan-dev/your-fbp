@@ -32,7 +32,7 @@ const structuredData = {
   ],
 };
 
-const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL;
+const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/yourfbp-info/30min';
 
 export default function Home() {
   useEffect(() => {
