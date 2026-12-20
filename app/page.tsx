@@ -1,16 +1,8 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
-import Overview from '../components/Overview';
-import Ticker from '../components/Ticker';
-import Services from '../components/Services';
-import AboutUs from '../components/AboutUs';
-import StatsBand from '../components/StatsBand';
-import Process from '../components/Process';
-import Industries from '../components/Industries';
-import Testimonials from '../components/Testimonials';
-import ContactForm from '../components/ContactForm';
-import Footer from '../components/Footer';
+import React, { useEffect } from 'react';
+import markup from '../components/Home/markup';
+import './home.css';
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -18,76 +10,149 @@ const structuredData = {
     {
       '@type': 'Organization',
       name: 'Your Finance Business Partner',
+      alternateName: 'YourFBP',
       url: 'https://yourfbp.com',
-      logo: 'https://yourfbp.com/logo.png',
-      description: 'Professional financial services with global expertise. Investment strategies, portfolio management, retirement planning, and risk management solutions.',
-      address: {
-        '@type': 'PostalAddress',
-        addressCountry: 'US',
-      },
+      description:
+        'Accountancy, tax, bookkeeping, payroll and wealth advisory for individuals and growing businesses across the UK, Europe, the Middle East and Asia.',
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: '+92-309-8402154',
         contactType: 'customer service',
         email: 'info@yourfbp.com',
       },
-      sameAs: [
-        'https://linkedin.com/company/your-finance-business-profile',
-        'https://twitter.com/yourfbp',
-      ],
       foundingDate: '2008',
       numberOfEmployees: 75,
-      industry: 'Financial Services',
-      areaServed: 'Worldwide',
+      areaServed: ['GB', 'Europe', 'Middle East', 'Asia'],
     },
     {
       '@type': 'WebSite',
       url: 'https://yourfbp.com',
       name: 'Your Finance Business Partner',
-      description: 'Professional financial services with global expertise.',
-      publisher: {
-        '@type': 'Organization',
-        name: 'Your Finance Business Partner',
-      },
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: 'https://yourfbp.com/search?q={search_term_string}',
-        'query-input': 'required name=search_term_string',
-      },
     },
   ],
 };
 
+const CALENDLY_URL = process.env.NEXT_PUBLIC_CALENDLY_URL;
+
 export default function Home() {
-  const contactRef = useRef<HTMLDivElement>(null);
-
-  const scrollToContact = () => {
-    contactRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  };
-
-  // Reveal on scroll animation
   useEffect(() => {
-    const reveals = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible');
-            observer.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
+    const root = document.getElementById('fbp-home');
+    if (!root) return;
+    const cleanups: Array<() => void> = [];
+    const on = (el: Element | null, ev: string, fn: EventListener) => {
+      if (!el) return;
+      el.addEventListener(ev, fn);
+      cleanups.push(() => el.removeEventListener(ev, fn));
+    };
+
+    // Footer year
+    const yr = root.querySelector('#yr');
+    if (yr) yr.textContent = String(new Date().getFullYear());
+
+    // Mobile menu
+    const menu = root.querySelector('#menu');
+    on(root.querySelector('[data-menu-toggle]'), 'click', () => menu?.classList.toggle('open'));
+    root.querySelectorAll('#menu a').forEach((a) => on(a, 'click', () => menu?.classList.remove('open')));
+
+    // Carousels (used when client logos / testimonials are added back)
+    root.querySelectorAll<HTMLElement>('[data-slide]').forEach((btn) =>
+      on(btn, 'click', () => {
+        const track = document.getElementById(btn.dataset.slide || '');
+        const dir = Number(btn.dataset.dir || 1);
+        track?.scrollBy({ left: dir * track.clientWidth * 0.9, behavior: 'smooth' });
+      })
     );
 
-    reveals.forEach((r) => observer.observe(r));
+    // Calendly: load the widget if a booking link is configured
+    if (CALENDLY_URL && !document.querySelector('script[src*="calendly"]')) {
+      const s = document.createElement('script');
+      s.src = 'https://assets.calendly.com/assets/external/widget.js';
+      s.async = true;
+      document.head.appendChild(s);
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://assets.calendly.com/assets/external/widget.css';
+      document.head.appendChild(l);
+    }
+    root.querySelectorAll('[data-book]').forEach((btn) =>
+      on(btn, 'click', (e) => {
+        if (!CALENDLY_URL) return; // no booking link: fall through to the contact form
+        e.preventDefault();
+        if (window.Calendly) window.Calendly.initPopupWidget({ url: CALENDLY_URL });
+        else window.open(CALENDLY_URL, '_blank', 'noopener');
+      })
+    );
 
-    return () => {
-      reveals.forEach((r) => observer.unobserve(r));
-    };
+    // Enquiry form -> /api/contact (emails the team + auto-reply)
+    const form = root.querySelector<HTMLFormElement>('#enquiry');
+    on(form, 'submit', async (e) => {
+      e.preventDefault();
+      if (!form) return;
+      const status = form.querySelector<HTMLElement>('.ok');
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const show = (msg: string, isError: boolean) => {
+        if (!status) return;
+        status.textContent = msg;
+        status.classList.toggle('err', isError);
+        status.style.display = 'block';
+      };
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(form).entries());
+      const label = button?.innerHTML;
+      if (button) {
+        button.disabled = true;
+        button.textContent = 'Sending…';
+      }
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!res.ok) throw new Error('send failed');
+        form.reset();
+        show("Thank you. We've received your message and will reply within one working day.", false);
+      } catch {
+        show('Sorry, your message could not be sent. Please email info@yourfbp.com or try again.', true);
+      } finally {
+        if (button) {
+          button.disabled = false;
+          if (label) button.innerHTML = label;
+        }
+      }
+    });
+
+    // Newsletter: send as an enquiry so the team receives the sign-up
+    const news = root.querySelector<HTMLFormElement>('#newsletter');
+    on(news, 'submit', async (e) => {
+      e.preventDefault();
+      if (!news) return;
+      const email = (news.querySelector('input') as HTMLInputElement | null)?.value || '';
+      const btn = news.querySelector('button');
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Newsletter subscriber',
+            email,
+            phone: 'Not provided',
+            service: 'Newsletter sign-up',
+            message: `Please add ${email} to the finance tips mailing list.`,
+          }),
+        });
+        if (!res.ok) throw new Error();
+        news.reset();
+        if (btn) btn.textContent = 'Thanks ✓';
+      } catch {
+        if (btn) btn.textContent = 'Try again';
+      }
+    });
+
+    return () => cleanups.forEach((fn) => fn());
   }, []);
 
   return (
@@ -96,22 +161,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-
-      <main>
-        <Overview onContactClick={scrollToContact} />
-        <Ticker />
-        <Services />
-        <AboutUs />
-        <StatsBand />
-        <Process />
-        <Industries />
-        <Testimonials />
-        <div ref={contactRef}>
-          <ContactForm />
-        </div>
-      </main>
-
-      <Footer />
+      <div id="fbp-home" className="fbp" dangerouslySetInnerHTML={{ __html: markup }} />
     </>
   );
 }
