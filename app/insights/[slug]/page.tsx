@@ -40,7 +40,7 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
             <Link href="/#insights">Insights</Link>
             <Link href="/#contact">Contact</Link>
           </nav>
-          <Link href="/#contact" className="btn btn-primary">Book a Free Consultation</Link>
+          <a href="https://calendly.com/yourfbp-info/30min" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a Free Consultation</a>
         </div>
       </header>
 
@@ -61,9 +61,9 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
         <div className="art-cta">
           <div>
             <h3>Want to know how this affects you?</h3>
-            <p>Book a free 15-minute consultation with our team.</p>
+            <p>Book a free 30-minute consultation with our team.</p>
           </div>
-          <Link href="/#contact" className="btn btn-primary">Book a Free Consultation</Link>
+          <a href="https://calendly.com/yourfbp-info/30min" target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a Free Consultation</a>
         </div>
       </article>
 

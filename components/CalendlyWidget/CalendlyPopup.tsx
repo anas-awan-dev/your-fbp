@@ -54,7 +54,7 @@ interface CalendlyButtonProps {
 }
 
 export const CalendlyButton: React.FC<CalendlyButtonProps> = ({
-  calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/your-username/15-minute-demo',
+  calendlyUrl = process.env.NEXT_PUBLIC_CALENDLY_URL || 'https://calendly.com/yourfbp-info/30min',
   buttonText = 'Schedule Free Demo',
   prefill,
   utm
