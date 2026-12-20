@@ -26,7 +26,6 @@ export default function InsightsIndex() {
             <Link href="/#sectors">Sectors</Link>
             <Link href="/#about">About</Link>
             <Link href="/insights">Insights</Link>
-            <Link href="/pk">Pakistan</Link>
             <Link href="/#contact">Contact</Link>
           </nav>
           <a href={CALENDLY_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Book a Free Consultation</a>
