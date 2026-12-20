@@ -278,3 +278,18 @@ html,body{overflow-x:clip!important}
 
 @media(max-width:1024px){.sectors{grid-template-columns:repeat(2,1fr)}.dates{grid-template-columns:repeat(3,1fr)}.dates::before{display:none}.insights{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.sectors,.dates,.insights,.art-more .insights{grid-template-columns:1fr}}
+
+/* FULL SERVICES */
+.add-sub{text-align:center;color:var(--muted);max-width:640px;margin:-18px auto 34px;font-size:16px}
+.svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.svc{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 22px;transition:.2s}
+.svc:hover{border-color:var(--blue2);box-shadow:0 14px 30px -18px rgba(37,99,235,.5);transform:translateY(-3px)}
+.svc .ic{width:46px;height:46px;border-radius:12px;background:var(--sky);color:var(--blue);display:grid;place-items:center;margin-bottom:14px}
+.svc h4{font-size:17px;font-weight:700;margin-bottom:6px}
+.svc p{font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.svc ul{list-style:none;display:grid;gap:7px;margin-bottom:18px;font-size:13.5px;color:#334155}
+.svc li{padding-left:18px;position:relative}
+.svc li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--blue2)}
+.svc a{margin-top:auto;font-size:14px;font-weight:600;color:var(--blue)}
+@media(max-width:1024px){.svc-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.svc-grid{grid-template-columns:1fr}}

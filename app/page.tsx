@@ -83,6 +83,14 @@ export default function Home() {
       })
     );
 
+    // "Enquire" links on service cards pre-select that service in the form
+    root.querySelectorAll<HTMLElement>('[data-service]').forEach((a) =>
+      on(a, 'click', () => {
+        const sel = root.querySelector<HTMLSelectElement>('#enquiry select[name="service"]');
+        if (sel && a.dataset.service) sel.value = a.dataset.service;
+      })
+    );
+
     // Enquiry form -> /api/contact (emails the team + auto-reply)
     const form = root.querySelector<HTMLFormElement>('#enquiry');
     on(form, 'submit', async (e) => {
